@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pycgit check-ignore -v .venv
+.ipynb_checkpoints/
+.env
+.env.*
