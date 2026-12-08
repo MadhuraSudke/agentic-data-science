@@ -124,3 +124,162 @@ def plot_correlation_matrix(df):
     plt.tight_layout()
 
     plt.show()
+import pandas as pd
+
+
+def analyze_missing_values(df):
+    """Analyze missing values in the dataset."""
+
+    missing = df.isnull().sum()
+
+    missing = missing[missing > 0]
+
+    result = {}
+
+    for column, count in missing.items():
+
+        result[column] = {
+            "count": int(count),
+            "percentage": round(
+                (count / len(df)) * 100,
+                2
+            )
+        }
+
+    return result
+
+
+def analyze_duplicates(df):
+    """Analyze duplicate rows."""
+
+    duplicate_count = int(
+        df.duplicated().sum()
+    )
+
+    percentage = round(
+        duplicate_count / len(df) * 100,
+        2
+    )
+
+    return {
+        "count": duplicate_count,
+        "percentage": percentage
+    }
+
+
+def analyze_categorical_features(df):
+    """Analyze categorical columns."""
+
+    categorical_columns = df.select_dtypes(
+        exclude="number"
+    ).columns
+
+    results = {}
+
+    for column in categorical_columns:
+
+        value_counts = (
+            df[column]
+            .value_counts(dropna=False)
+        )
+
+        results[column] = {
+            "unique_values": int(
+                df[column].nunique()
+            ),
+            "top_category": (
+                str(value_counts.index[0])
+                if len(value_counts) > 0
+                else None
+            ),
+            "top_frequency": int(
+                value_counts.iloc[0]
+            )
+            if len(value_counts) > 0
+            else 0
+        }
+
+    return results
+
+
+def analyze_numerical_distributions(df):
+    """Analyze numerical columns."""
+
+    numerical_columns = df.select_dtypes(
+        include="number"
+    ).columns
+
+    results = {}
+
+    for column in numerical_columns:
+
+        series = df[column].dropna()
+
+        if len(series) == 0:
+            continue
+
+        results[column] = {
+            "mean": round(
+                float(series.mean()), 3
+            ),
+            "median": round(
+                float(series.median()), 3
+            ),
+            "std": round(
+                float(series.std()), 3
+            ),
+            "min": round(
+                float(series.min()), 3
+            ),
+            "max": round(
+                float(series.max()), 3
+            ),
+            "skewness": round(
+                float(series.skew()), 3
+            )
+        }
+
+    return results
+
+
+def analyze_correlation(df):
+    """Analyze numerical feature correlations."""
+
+    numerical_df = df.select_dtypes(
+        include="number"
+    )
+
+    if numerical_df.shape[1] < 2:
+        return {}
+
+    correlation = numerical_df.corr()
+
+    return correlation.round(3).to_dict()
+
+
+def analyze_class_balance(df, target_column):
+    """Analyze target class distribution."""
+
+    if target_column is None:
+        return {}
+
+    counts = (
+        df[target_column]
+        .value_counts(dropna=False)
+    )
+
+    total = len(df)
+
+    result = {}
+
+    for category, count in counts.items():
+
+        result[str(category)] = {
+            "count": int(count),
+            "percentage": round(
+                (count / total) * 100,
+                2
+            )
+        }
+
+    return result
